@@ -5,6 +5,7 @@ ATAK Plugin — TAK Beacon
 - **ATAK-CIV 5.6:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.6.0-civ-release.apk
 - **ATAK-CIV 5.7:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.7.0-civ-release.apk
 - **ATAK-CIV 5.8:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.9.0-civ-release.apk
 
 **Standalone app, no ATAK:** `TAKBeacon-app-1.4.9.apk` on the [v1.4.9 release page](https://github.com/cfd2474/TAK_Beacon/releases/tag/v1.4.9) (the same Play-signed app the plugin installs; Android 8+)
 
@@ -46,7 +47,7 @@ PURPOSE AND CAPABILITIES
 _________________________________________________________________
 STATUS
 
-  Version 1.4.9, for ATAK-CIV 5.6.0, 5.7.0 and 5.8.0. From 1.3.1 the plugin
+  Version 1.4.9, for ATAK-CIV 5.6.0, 5.7.0, 5.8.0 and 5.9.0. From 1.3.1 the plugin
   and the TAK Beacon app it carries share one version number. The plugin
   checks that the installed app matches, raises an ATAK notification when it
   is out of date and updates it from the pane; Start beacon starts the app
@@ -89,7 +90,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8, with location
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9, with location
   services. About 20 MB of storage for the TAK Beacon app.
 
 _________________________________________________________________

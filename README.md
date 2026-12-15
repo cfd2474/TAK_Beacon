@@ -5,6 +5,7 @@
 - **ATAK-CIV 5.6:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.6.0-civ-release.apk
 - **ATAK-CIV 5.7:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.7.0-civ-release.apk
 - **ATAK-CIV 5.8:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.9.0-civ-release.apk
 
 **Standalone app, no ATAK:** `TAKBeacon-app-1.4.9.apk` on the [v1.4.9 release page](https://github.com/cfd2474/TAK_Beacon/releases/tag/v1.4.9) (the same Play-signed app the plugin installs; Android 8+)
 
@@ -18,7 +19,7 @@ installs and drives it.
 | Part | Path | Status |
 |---|---|---|
 | **TAK Beacon app** (`com.taksolutions.takbeacon`) | [tracker/](tracker/) | v1.4.9 (Play App Signing) |
-| **ATAK plugin** (`com.taksolutions.takbeacon.plugin`) | [plugins/TAKBeacon/](plugins/TAKBeacon/) | v1.4.9: signed by tak.gov for ATAK-CIV 5.6.0 / 5.7.0 / 5.8.0 |
+| **ATAK plugin** (`com.taksolutions.takbeacon.plugin`) | [plugins/TAKBeacon/](plugins/TAKBeacon/) | v1.4.9: signed by tak.gov for ATAK-CIV 5.6.0 / 5.7.0 / 5.8.0 / 5.9.0 |
 | Icons | [branding/](branding/) | `python -I branding/make_icons.py` regenerates every size |
 
 ## The app
@@ -95,7 +96,7 @@ data package format. Keep it that way; it matters for the tak.gov submission.
 3. `plugins/TAKBeacon/scripts/submit.sh` builds one tak.gov zip per ATAK target
    in `~/atak-dist/`, running every atak-plugin-pipeline gate.
 
-Day-to-day plugin builds: `plugins/TAKBeacon/scripts/build.sh <5.6.0|5.7.0|5.8.0|all> [debug]`.
+Day-to-day plugin builds: `plugins/TAKBeacon/scripts/build.sh <5.6.0|5.7.0|5.8.0|5.9.0|all> [debug]`.
 
 ## License
 

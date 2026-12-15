@@ -9,6 +9,7 @@ Prefer pictures? The [user manual with screenshots (PDF)](https://github.com/cfd
 - **ATAK-CIV 5.6:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.6.0-civ-release.apk
 - **ATAK-CIV 5.7:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.7.0-civ-release.apk
 - **ATAK-CIV 5.8:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/cfd2474/TAK_Beacon/releases/download/v1.4.9/ATAK-Plugin-TAKBeacon-1.4.9--5.9.0-civ-release.apk
 
 **Standalone app, no ATAK:** `TAKBeacon-app-1.4.9.apk` on the [v1.4.9 release page](https://github.com/cfd2474/TAK_Beacon/releases/tag/v1.4.9) (the same Play-signed app the plugin installs; Android 8+)
 
@@ -16,7 +17,7 @@ All releases: https://github.com/cfd2474/TAK_Beacon/releases
 
 ## Before you start
 
-- Published builds exist for **ATAK-CIV 5.6, 5.7 and 5.8**. Install the one
+- Published builds exist for **ATAK-CIV 5.6, 5.7, 5.8 and 5.9**. Install the one
   that matches your ATAK version (ATAK shows it under *Settings → About ATAK*).
   A build for another version installs but ATAK will not load it.
 - The plugins are signed by the TAK Product Center and load in official ATAK

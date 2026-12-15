@@ -13,7 +13,7 @@
    plugin-name: "TAK Beacon",
    plugin-version: "1.4.9",
    platform: "ATAK",
-   platform-version: "5.6 \u{2013} 5.8",
+   platform-version: "5.6 \u{2013} 5.9",
 )
 
 #set text(size: 14pt)
