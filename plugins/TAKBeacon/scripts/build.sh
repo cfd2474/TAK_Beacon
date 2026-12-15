@@ -9,7 +9,7 @@
 # layout the atak-plugin-pipeline scripts use.
 set -euo pipefail
 
-LINES="5.6.0 5.7.0 5.8.0"
+LINES="5.6.0 5.7.0 5.8.0 5.9.0"
 atak="${1:?usage: build.sh <atak x.y.z|all> [release|debug]}"
 type="${2:-release}"
 cd "$(dirname "$0")/.."

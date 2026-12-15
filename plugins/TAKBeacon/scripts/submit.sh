@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the tak.gov source-submission zip for each ATAK target.
 #
-#   scripts/submit.sh                    # 5.6.0, 5.7.0 and 5.8.0
+#   scripts/submit.sh                    # 5.6.0, 5.7.0, 5.8.0 and 5.9.0
 #   scripts/submit.sh 5.8.0              # one target
 #   scripts/submit.sh --dry-run 5.8.0    # allow a test-signed app; never submit the result
 #
@@ -24,7 +24,7 @@ TAKBEACON_PLAY_SIGNER="${TAKBEACON_PLAY_SIGNER:-1D:62:9D:38:59:A1:E3:A8:E7:29:CE
 
 DRY=0
 if [ "${1:-}" = "--dry-run" ]; then DRY=1; shift; fi
-TARGETS="${*:-5.6.0 5.7.0 5.8.0}"
+TARGETS="${*:-5.6.0 5.7.0 5.8.0 5.9.0}"
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 # On Windows (Git Bash) Java cannot read /c/... paths, and the skill's gate
@@ -46,6 +46,9 @@ REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 # scripts/scrub.sh: the skill's scrub unchanged, plus that one accepted literal.
 GATE="$(mktemp -d)"
 cp -R "$SKILL/scripts" "$GATE/"
+# The gate's sdk_for is a bare `ls` that exits 2 when no SDK matches, which under
+# its set -e/pipefail ends the gate before its own fallback (STAND_IN_SDK).
+sed -i '/^sdk_for()/,/^}/ s#tail -1$#tail -1 || true#' "$GATE/scripts/env.sh"
 cat > "$GATE/scripts/publish-scrub.sh" <<SHIM
 #!/usr/bin/env bash
 ATAK_PIPELINE_SKILL="$SKILL" exec bash "$REPO/scripts/scrub.sh" "\$@"
@@ -96,6 +99,14 @@ trap restore EXIT
 
 for atak in $TARGETS; do
     sdk="$ATAK_SDK_ROOT/ATAK-CIV-$atak"
+    # A new ATAK line can be submitted before its SDK is here: tak.gov builds
+    # against its own copy. STAND_IN_SDK=5.8.0 checks the zip against that
+    # line's SDK instead, which proves the zip builds, not that it builds on
+    # the new line's API.
+    if [ ! -f "$sdk/main.jar" ] && [ -n "${STAND_IN_SDK:-}" ]; then
+        sdk="$ATAK_SDK_ROOT/ATAK-CIV-$STAND_IN_SDK"
+        echo "  WARN  no SDK for $atak: checking against $STAND_IN_SDK as a stand-in" >&2
+    fi
     [ -f "$sdk/main.jar" ] || { echo "no SDK for $atak at $sdk" >&2; exit 1; }
     echo "==================== ATAK $atak ===================="
     sed -i "s/^\(\s*ext\.ATAK_VERSION\s*=\s*\)'[^']*'/\1'$atak'/" "$GRADLE"
