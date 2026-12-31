@@ -57,6 +57,23 @@ class AtakProfile(
     }
 }
 
+/**
+ * Whether a profile from the approved ATAK may be applied without the review screen.
+ *
+ * Every plugin loaded in ATAK runs as ATAK (same UID, same signer), so "approved
+ * ATAK" means "any plugin in it". Approval therefore only covers keeping a server
+ * that already came from ATAK up to date (new certificates, name, transport, the
+ * callsign, team and role ATAK uses). A new server, a server the user or the MDM
+ * added, or a change of the beacon's UID always goes to the review screen.
+ */
+object ProfileTrust {
+    fun appliesSilently(trusted: Boolean, existing: ServerConfig?, currentUid: String, p: AtakProfile): Boolean =
+        trusted && existing != null && existing.source == SOURCE_ATAK && !existing.managed &&
+            (p.uid.isNullOrBlank() || p.uid == currentUid)
+
+    const val SOURCE_ATAK = "ATAK"
+}
+
 /** A profile from an ATAK build the user hasn't approved yet. */
 object PendingProfile {
     data class Pending(val profile: AtakProfile, val caller: BridgeService.Caller)
@@ -90,7 +107,7 @@ class ProfileApplier(private val app: BeaconApp) {
             hasClientCert = app.certs.hasClient(id),
             hasTrustStore = app.certs.hasTrust(id),
             needsEnrollment = p.transport == Transport.SSL && !app.certs.hasClient(id),
-            source = "ATAK",
+            source = ProfileTrust.SOURCE_ATAK,
         )
         app.servers.upsert(server)
         app.settings.update { s ->

@@ -33,10 +33,12 @@ installs and drives it.
   are shown by fingerprint for the user to trust once.
 - **Emergencies:** 911 / Ring the Bell / In Contact, sent with a hold-to-send
   button or by pressing a volume key 5 times (works with the screen off).
-  Cancel is supported.
+  Cancel is supported. An MDM can turn emergencies off (`emergency_enabled`).
 - **ATAK integration** ([docs/bridge-protocol.md](docs/bridge-protocol.md)): the
   plugin can push ATAK's server, certificates and identity, start and stop
-  tracking, and pause the beacon while ATAK is running.
+  tracking, and pause the beacon while ATAK is running. The plugin sends
+  certificates only to a genuine TAK Beacon, and a new server from ATAK is
+  always shown for approval.
 - Team colour and role, DD/DD MM.MMM/DMS/MGRS, an OpenStreetMap map with a
   heading arrow, a dark mode and a full-screen view, kiosk lock, and start on boot.
 - **Location accuracy limit:** positions less accurate than a set limit (50 m by

@@ -7,7 +7,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.pm.Signature;
 import android.os.Build;
 
@@ -32,6 +34,11 @@ final class AppInstaller {
 
     private static final String TAG = "TAKBeaconInstaller";
     static final String ASSET = "takbeacon.apk";
+    /**
+     * Google Play's app signing key for com.taksolutions.takbeacon (SHA-256 of the
+     * certificate; Play Console, App integrity). The released app is signed with it.
+     */
+    static final String PLAY_SIGNER = "1d629d3859a1e3a8e729ce3e8ae788b688ba1834b3eb7630b88fbcbce5d21c42";
     private static final String ACTION_STATUS = "com.taksolutions.takbeacon.plugin.INSTALL_STATUS";
 
     enum Status {
@@ -55,6 +62,8 @@ final class AppInstaller {
     private PackageInfo embedded;
     private File extracted;
     private BroadcastReceiver receiver;
+    /** The install session [receiver] listens for; other broadcasts are not ours. */
+    private int sessionId = -1;
 
     AppInstaller(Context pluginContext, Context hostContext) {
         this.pluginContext = pluginContext;
@@ -88,6 +97,23 @@ final class AppInstaller {
         return ev == iv ? Status.UP_TO_DATE : Status.INSTALLED_NEWER;
     }
 
+    /**
+     * Whether the installed com.taksolutions.takbeacon is really TAK Beacon: signed with
+     * Play's key, or with the same key as the app this plugin carries (a development
+     * build). Anything else installed under that name must not get ATAK's certificates.
+     */
+    boolean installedAppTrusted() {
+        final PackageInfo i = installed();
+        if (i == null)
+            return false;
+        final Set<String> s = signers(i);
+        if (s.contains(PLAY_SIGNER))
+            return true;
+        final PackageInfo e = embedded();
+        final Set<String> es = e == null ? null : signers(e);
+        return es != null && !es.isEmpty() && es.equals(s);
+    }
+
     /** Opens Android's installer for the embedded app; the result arrives on [cb]. */
     void install(final Callback cb) {
         final File apk = extract();
@@ -109,7 +135,7 @@ final class AppInstaller {
                 copy(in, out);
                 session.fsync(out);
             }
-            listen(cb);
+            listen(cb, id);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             // The installer fills in the status extras, so the intent must be mutable.
             if (Build.VERSION.SDK_INT >= 31)
@@ -138,20 +164,32 @@ final class AppInstaller {
         unlisten();
     }
 
-    private void listen(final Callback cb) {
+    /*
+     * Below Android 13 a receiver registered at runtime is exported, and a plugin cannot
+     * use the AndroidX substitute (it needs a permission declared in ATAK's manifest). So
+     * any app could send ACTION_STATUS: only this session's result counts, and the
+     * "needs confirmation" intent is opened only when it is Android's own installer
+     * screen, with no URI grants, or ATAK would open whatever another app put there.
+     */
+    private void listen(final Callback cb, final int session) {
         unlisten();
+        sessionId = session;
         receiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
+                if (intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1) != sessionId) {
+                    Log.w(TAG, "ignored an install status that is not for our session");
+                    return;
+                }
                 final int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS,
                         PackageInstaller.STATUS_FAILURE);
                 if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                     // Android's own confirmation screen.
-                    final Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
-                    if (confirm != null) {
-                        confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    final Intent confirm = systemConfirmIntent(intent.<Intent>getParcelableExtra(Intent.EXTRA_INTENT));
+                    if (confirm != null)
                         hostContext.startActivity(confirm);
-                    }
+                    else
+                        Log.w(TAG, "ignored a confirmation intent that is not Android's installer");
                     return;
                 }
                 unlisten();
@@ -169,6 +207,24 @@ final class AppInstaller {
         } else {
             hostContext.registerReceiver(receiver, filter);
         }
+    }
+
+    /** [confirm] pinned to the system app it resolves to, without URI grants; null if it isn't one. */
+    private Intent systemConfirmIntent(Intent confirm) {
+        if (confirm == null)
+            return null;
+        final ResolveInfo ri = hostContext.getPackageManager().resolveActivity(confirm, 0);
+        if (ri == null || ri.activityInfo == null
+                || (ri.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0)
+            return null;
+        confirm.setClassName(ri.activityInfo.packageName, ri.activityInfo.name);
+        confirm.removeFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        confirm.setClipData(null);
+        confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return confirm;
     }
 
     private void unlisten() {

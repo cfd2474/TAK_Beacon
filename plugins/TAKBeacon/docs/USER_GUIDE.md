@@ -72,8 +72,9 @@ by itself after the update, even while TAK Beacon is locked.
    reporting.
 3. The first time, TAK Beacon opens in front of ATAK and asks you to approve:
    check the request and tap **Approve** (or **Reject**), and you are back in
-   ATAK. Approving trusts this ATAK install for later updates; you can revoke
-   it in TAK Beacon under **Settings → ATAK**. If TAK Beacon doesn't open, tap
+   ATAK. Approving lets this ATAK install update the servers it sent (new
+   certificates) without asking; a new server is always shown for approval
+   first. You can revoke it in TAK Beacon under **Settings → ATAK**. If TAK Beacon doesn't open, tap
    its notification instead.
 
 If ATAK has no client certificate for that server, TAK Beacon adds it and asks

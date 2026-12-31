@@ -28,6 +28,7 @@ import java.util.List;
 final class BeaconPane implements BeaconBridge.Listener {
 
     private static final String TAG = "TAKBeaconPane";
+    static final String UNTRUSTED_APP = "The installed TAK Beacon is not a genuine build, so ATAK's certificates were not sent. Uninstall it and install TAK Beacon from this plugin.";
     /** How long to wait for the app to come up and connect before opening it instead. */
     private static final long START_WAIT_MS = 5_000L;
 
@@ -355,6 +356,11 @@ final class BeaconPane implements BeaconBridge.Listener {
     }
 
     private void confirmShare(final AtakServers.Server server) {
+        // ATAK's certificates and their passwords go only to the real TAK Beacon.
+        if (!installer.installedAppTrusted()) {
+            say(UNTRUSTED_APP);
+            return;
+        }
         final Bundle profile;
         try {
             profile = AtakServers.profile(server, mapView);
@@ -375,6 +381,10 @@ final class BeaconPane implements BeaconBridge.Listener {
                 .setPositiveButton("Send", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
+                        if (!installer.installedAppTrusted()) {
+                            say(UNTRUSTED_APP);
+                            return;
+                        }
                         bridge.pushProfile(profile);
                         say("Sent " + server.host + " to TAK Beacon.");
                     }

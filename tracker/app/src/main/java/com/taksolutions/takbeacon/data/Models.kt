@@ -137,6 +137,11 @@ data class BeaconSettings(
      * reported. GPS or network, whichever meets it ([com.taksolutions.takbeacon.service.FixFilter]).
      */
     val accuracyLimitM: Int = DEFAULT_ACCURACY_LIMIT_M,
+    /**
+     * Emergencies can be raised (screen, volume keys, intents, the ATAK plugin). Only an
+     * MDM turns this off (managed key emergency_enabled); there is no user setting.
+     */
+    val emergencyEnabled: Boolean = true,
 ) {
     val hasPin: Boolean get() = pinHash != null && pinSalt != null
 

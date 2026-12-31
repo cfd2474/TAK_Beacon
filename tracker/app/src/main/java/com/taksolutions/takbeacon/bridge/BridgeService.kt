@@ -94,6 +94,7 @@ class BridgeService : Service() {
                 val type = msg.data?.getString(BridgeProtocol.KEY_EMERGENCY)
                     ?.let { runCatching { EmergencyType.valueOf(it) }.getOrNull() }
                 if (type == null) reply(msg, false, "Unknown emergency type")
+                else if (!app.emergencyEnabled) reply(msg, false, "emergency_disabled")
                 else if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) !=
                     PackageManager.PERMISSION_GRANTED
                 ) reply(msg, false, "needs_foreground")
@@ -113,7 +114,9 @@ class BridgeService : Service() {
             return reply(msg, false, it.message ?: "Invalid profile")
         }
         val trusted = app.trustedAtakSigner
-        if (trusted != null && trusted.equals(caller.signerSha256, ignoreCase = true)) {
+        val approved = trusted != null && trusted.equals(caller.signerSha256, ignoreCase = true)
+        val existing = app.servers.findByEndpoint(profile.host, profile.port)
+        if (ProfileTrust.appliesSilently(approved, existing, app.uid, profile)) {
             app.appScope.launch {
                 val result = ProfileApplier(app).apply(profile)
                 // replyTo is a binder proxy; posting from a worker thread is fine.
@@ -143,6 +146,7 @@ class BridgeService : Service() {
             putBoolean(BridgeProtocol.KEY_LOCKED, app.locked)
             putBoolean(BridgeProtocol.KEY_TRUSTED, trusted != null && trusted.equals(caller.signerSha256, true))
             putBoolean(BridgeProtocol.KEY_APPROVAL_PENDING, PendingProfile.pending.value != null)
+            putBoolean(BridgeProtocol.KEY_EMERGENCY_ENABLED, app.emergencyEnabled)
         }
         send(replyTo, Message.obtain(null, BridgeProtocol.MSG_STATE).apply { data = b })
     }

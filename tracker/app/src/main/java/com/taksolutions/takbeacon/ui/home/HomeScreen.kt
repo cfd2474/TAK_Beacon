@@ -252,8 +252,10 @@ fun HomeScreen(
         }
 
         // --- emergency ----------------------------------------------------------------
+        // An MDM can turn emergencies off (emergency_enabled): the section goes, except to
+        // cancel one raised before that arrived.
         var type by rememberSaveable { mutableStateOf(EmergencyType.ALERT_911) }
-        Section("Emergency") {
+        if (settings.emergencyEnabled || tracker.emergency != null) Section("Emergency") {
             tracker.emergency?.let { active ->
                 EmergencyBanner(active, onCancelEmergency)
                 return@Section

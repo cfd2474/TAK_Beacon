@@ -298,8 +298,10 @@ fun SettingsScreen(
         Section("Safety") {
             ToggleRow(
                 "Volume-key SOS",
-                "Press a volume key 5 times within 3 seconds to send a 911 alert, even with the screen off. While on, volume keys don't change media volume.",
-                s.volumeSos,
+                if (!s.emergencyEnabled) "Emergencies are turned off by your organization."
+                else "Press a volume key 5 times within 3 seconds to send a 911 alert, even with the screen off. While on, volume keys don't change media volume.",
+                s.volumeSos && s.emergencyEnabled,
+                enabled = s.emergencyEnabled,
             ) { v -> onChange { it.copy(volumeSos = v) } }
             ToggleRow("Kiosk lock", "Pin TAK Beacon to the screen so it can't be left by accident", s.kioskLock, onToggle = onKiosk)
         }

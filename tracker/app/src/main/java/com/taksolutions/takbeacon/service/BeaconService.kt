@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.util.Log
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.core.app.NotificationCompat
@@ -120,10 +121,11 @@ class BeaconService : LifecycleService() {
 
         lifecycleScope.launch {
             app.settings.settings.combine(app.servers.servers) { s, list -> s to list }.collect { (s, list) ->
-                val prevSos = settings?.volumeSos
+                val prevSos = settings?.let { it.volumeSos && it.emergencyEnabled }
                 settings = s
                 app.connections.sync(list, lifecycleScope)
-                if (prevSos != s.volumeSos) toggleSos(s.volumeSos)
+                val sosOn = s.volumeSos && s.emergencyEnabled
+                if (prevSos != sosOn) toggleSos(sosOn)
                 toggleUdp(s.udpBroadcast)
             }
         }
@@ -223,6 +225,11 @@ class BeaconService : LifecycleService() {
     }
 
     private fun raiseEmergency(type: EmergencyType) {
+        // Every route (screen, volume keys, intents, the ATAK plugin) arrives here.
+        if (!app.emergencyEnabled) {
+            Log.i("BeaconService", "emergency ignored: turned off by the managed configuration")
+            return
+        }
         BeaconStatus.update { it.copy(emergency = type) }
         lastEmergencyElapsed = 0L
         val s = settings

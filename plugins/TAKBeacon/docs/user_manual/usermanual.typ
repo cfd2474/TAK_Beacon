@@ -11,7 +11,7 @@
 
 #show: userguide.with(
    plugin-name: "TAK Beacon",
-   plugin-version: "1.4.9",
+   plugin-version: "1.4.10",
    platform: "ATAK",
    platform-version: "5.6 \u{2013} 5.9",
 )
@@ -126,7 +126,7 @@ If ATAK has no client certificate for that server, TAK Beacon adds it and asks y
 #toolbox.side-by-side(columns: (7fr, 3fr, 3fr))[
 The first time ATAK sends a server, TAK Beacon opens in front of ATAK and asks you to approve it: check the request and tap *Approve*, and you are back in ATAK. (If it doesn't open, tap its notification.)
 
-Approving trusts this ATAK install: later servers from it are applied without asking. To revoke it, use *Forget* in TAK Beacon under *Settings, ATAK*.
+Approving lets this ATAK install update servers it sent (new certificates) without asking; a new server is always shown for approval. To revoke it, use *Forget* in TAK Beacon under *Settings, ATAK*.
 
 The server then shows in TAK Beacon's *Servers* list. A server marked _Needs a certificate_ needs *Sign in* once with your TAK username and password.
 ][

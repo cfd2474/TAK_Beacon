@@ -58,6 +58,9 @@ class BeaconApp : Application() {
     /** The beacon was on when the app last stopped (an update or crash doesn't clear it). */
     @Volatile var wasRunning: Boolean = false
         private set
+    /** Emergencies are allowed (an MDM can turn them off); read where settings may not be loaded yet. */
+    @Volatile var emergencyEnabled: Boolean = true
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -72,10 +75,10 @@ class BeaconApp : Application() {
         // Identity must exist before anything is sent; this is a tiny one-time write.
         runBlocking {
             settings.ensureIdentity()
-            settings.current().let { uid = it.uid; trustedAtakSigner = it.trustedAtakSigner; locked = it.locked; wasRunning = it.wasRunning }
+            settings.current().let { uid = it.uid; trustedAtakSigner = it.trustedAtakSigner; locked = it.locked; wasRunning = it.wasRunning; emergencyEnabled = it.emergencyEnabled }
         }
         appScope.launch {
-            settings.settings.collect { uid = it.uid; trustedAtakSigner = it.trustedAtakSigner; locked = it.locked; wasRunning = it.wasRunning }
+            settings.settings.collect { uid = it.uid; trustedAtakSigner = it.trustedAtakSigner; locked = it.locked; wasRunning = it.wasRunning; emergencyEnabled = it.emergencyEnabled }
         }
         createChannels()
         alerts = PriorityAlert(this)

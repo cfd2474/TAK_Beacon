@@ -38,8 +38,8 @@ signer apply straight away. The user can revoke this in Settings → ATAK.
 | 3 | HEARTBEAT | `arg1` = 1 foreground / 0 leaving | none |
 | 4 | START | — | RESULT (`needs_foreground` → see below) |
 | 5 | STOP | — | RESULT |
-| 6 | PUSH_PROFILE | profile bundle | RESULT (`awaiting_approval` if not yet trusted: open `action.REVIEW_SERVER`, below; STATE `approval_pending` turns false once it is decided, with `trusted` telling which way) |
-| 7 | EMERGENCY | `emergency` = `ALERT_911` \| `RING_THE_BELL` \| `IN_CONTACT` \| `GEO_FENCE` | RESULT |
+| 6 | PUSH_PROFILE | profile bundle | RESULT (`awaiting_approval` unless it only updates a server this trusted ATAK sent before; from app 1.4.10 a new server or a UID change always needs approval: open `action.REVIEW_SERVER`, below; STATE `approval_pending` turns false once it is decided, with `trusted` telling which way) |
+| 7 | EMERGENCY | `emergency` = `ALERT_911` \| `RING_THE_BELL` \| `IN_CONTACT` \| `GEO_FENCE` | RESULT (`emergency_disabled` when an MDM has turned emergencies off, app 1.4.10+) |
 | 8 | CANCEL_EMERGENCY | — | RESULT |
 
 **Heartbeat.** While ATAK is running (in front or not), send `HEARTBEAT arg1=1`
@@ -94,7 +94,8 @@ certificates; otherwise it adds a new server.
 `runState` (`STOPPED` `WAITING_FOR_FIX` `TRANSMITTING` `PAUSED_FOR_ATAK`
 `PAUSED_SATELLITE` `NO_SERVERS`), `servers`, `connected`, `lastSentMs`,
 `emergency`, `trusted`, `satellite` (boolean; app 1.1+, absent before),
-`locked` (boolean; app 1.2+). While locked the app answers START, STOP and
+`locked` (boolean; app 1.2+), `emergency_enabled` (boolean; app 1.4.10+, false when
+an MDM has turned emergencies off). While locked the app answers START, STOP and
 PUSH_PROFILE with RESULT `ok = 0`, `message = "locked"`, with one exception
 (app 1.3+): START is accepted while locked when the beacon was on before the
 app was last stopped, so a plugin can restore it after updating the app.

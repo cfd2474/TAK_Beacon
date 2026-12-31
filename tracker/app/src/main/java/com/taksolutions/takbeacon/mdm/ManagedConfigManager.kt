@@ -108,6 +108,8 @@ class ManagedConfigManager(private val app: BeaconApp) {
                 alertWhilePausedForAtak = cfg.alertWhilePausedForAtak ?: s.alertWhilePausedForAtak,
                 showContacts = cfg.showContacts ?: s.showContacts,
                 accuracyLimitM = cfg.accuracyLimitM ?: s.accuracyLimitM,
+                // MDM-only: unset means on, so removing the key turns emergencies back on.
+                emergencyEnabled = cfg.emergencyEnabled ?: true,
                 startOnBoot = s.startOnBoot || cfg.startBeacon,
             )
         }
@@ -230,6 +232,7 @@ class ManagedConfigManager(private val app: BeaconApp) {
     private suspend fun unmanage() {
         Log.i(TAG, "managed configuration removed")
         _state.value.serverId?.let { app.servers.remove(it) }
+        app.settings.update { it.copy(emergencyEnabled = true) }
         prefs.edit().clear().apply()
         _state.value = ManagedState()
     }

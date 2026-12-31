@@ -47,6 +47,8 @@ data class ManagedConfig(
     val showContacts: Boolean? = null,
     /** Location confidence limit in metres; null when the MDM doesn't set it. */
     val accuracyLimitM: Int? = null,
+    /** False turns emergencies off on the device; null when the MDM doesn't set it. */
+    val emergencyEnabled: Boolean? = null,
     /** Turn the beacon on when the config arrives and on every boot (the user can still stop it). */
     val startBeacon: Boolean = false,
 ) {
@@ -67,6 +69,7 @@ data class ManagedConfig(
             if (alertWhilePausedForAtak != null) add(FIELD_ALERT_WHILE_ATAK)
             if (showContacts != null) add(FIELD_SHOW_CONTACTS)
             if (accuracyLimitM != null) add(FIELD_ACCURACY_LIMIT)
+            if (emergencyEnabled != null) add(FIELD_EMERGENCY_ENABLED)
             if (startBeacon) add(FIELD_START_ON_BOOT)
         }
 
@@ -100,6 +103,7 @@ data class ManagedConfig(
         const val FIELD_ALERT_WHILE_ATAK = "alert_while_paused_for_atak"
         const val FIELD_SHOW_CONTACTS = "show_contacts"
         const val FIELD_ACCURACY_LIMIT = "location_accuracy_m"
+        const val FIELD_EMERGENCY_ENABLED = "emergency_enabled"
 
         // Restriction keys (res/xml/app_restrictions.xml). Secrets contain "password"
         // so MDM consoles mask them.
@@ -127,6 +131,7 @@ data class ManagedConfig(
         const val K_ALERT_WHILE_ATAK = "alert_while_paused_for_atak"
         const val K_SHOW_CONTACTS = "show_contacts"
         const val K_ACCURACY_LIMIT = "location_accuracy_m"
+        const val K_EMERGENCY_ENABLED = "emergency_enabled"
 
         /**
          * Reads a restrictions bundle flattened to a map. Returns null when nothing usable
@@ -197,6 +202,7 @@ data class ManagedConfig(
                 showContacts = boolOrNull(K_SHOW_CONTACTS),
                 accuracyLimitM = intOrNull(K_ACCURACY_LIMIT,
                     com.taksolutions.takbeacon.data.BeaconSettings.MIN_ACCURACY_LIMIT_M..com.taksolutions.takbeacon.data.BeaconSettings.MAX_ACCURACY_LIMIT_M),
+                emergencyEnabled = boolOrNull(K_EMERGENCY_ENABLED),
             )
             return c.takeIf { it.hasServer || it.managedFields.isNotEmpty() || it.version != null }
         }

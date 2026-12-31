@@ -780,7 +780,8 @@ class MainActivity : ComponentActivity() {
                         "(${p.profile.host}:${p.profile.port})" + (if (certs) ", including its certificates" else "") +
                         (p.profile.callsign?.let { ", and your callsign $it" } ?: "") + ".")
                     Spacer(Modifier.size(8.dp))
-                    Text("Approving trusts this ATAK build for future updates. Its signing certificate:",
+                    Text("Approving lets this ATAK build keep servers it gave TAK Beacon up to date (new certificates) without asking. " +
+                        "A new server is always shown here first. Its signing certificate:",
                         style = MaterialTheme.typography.bodySmall)
                     Text(CertStore.prettyFingerprint(p.caller.signerSha256).take(47) + "…", fontFamily = Mono,
                         style = MaterialTheme.typography.bodySmall)

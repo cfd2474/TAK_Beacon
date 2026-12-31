@@ -163,6 +163,13 @@
         android:title="@string/mdm_location_accuracy_title"
         android:description="@string/mdm_location_accuracy_desc" />
 
+    <!-- No defaultValue: unset means on (an MDM's default would otherwise count as set). -->
+    <restriction
+        android:key="emergency_enabled"
+        android:restrictionType="bool"
+        android:title="@string/mdm_emergency_enabled_title"
+        android:description="@string/mdm_emergency_enabled_desc" />
+
     <restriction
         android:key="start_beacon"
         android:restrictionType="bool"
